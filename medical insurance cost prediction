@@ -1,0 +1,113 @@
+import os
+for dirname, _, filenames in os.walk('/kaggle/input'):
+    for filename in filenames:
+        print(os.path.join(dirname, filename))
+import pandas as pd
+import pandas as pd
+import plotly.express as px
+import plotly.graph_objects as go
+import plotly.figure_factory as ff
+df=pd.read_csv("medical_insurance.csv")
+df.head()
+df.isna().sum()
+df.describe()
+df.describe(include=["object"])
+df.isna().sum()
+df.duplicated().sum()
+df.drop_duplicates(inplace=True,ignore_index=True)
+df.duplicated().sum()
+df.shape
+px.histogram(df, x="charges", nbins=50, title="Medical Insurance Charges")
+px.histogram(
+    df,
+    x="charges",
+    color="smoker",
+    title="Charges by Smoking Status"
+)
+px.histogram(
+    df,
+    x="charges",
+    marginal="box",
+    title="Charges Distribution with Box Plot"
+)
+
+sex_charge=df.groupby(["sex"])["charges"].max().sort_values(ascending=False).reset_index()
+sex_charge
+fig=px.pie(data_frame=sex_charge,names="sex",values='charges',title="Sex Charge",color_discrete_sequence=["#033683", "#94329B"] ).show()
+region=df["region"].value_counts().sort_values(ascending=False).reset_index()
+fig=px.bar(data_frame=region,x="region",y="count",title="Which region is the higest Customers:")
+fig.show()
+region_charge=df.groupby(["region"])["charges"].sum().sort_values(ascending=False).reset_index()
+fig = px.line(
+    region_charge,
+    x="region",
+    y="charges",
+    title="Charges by Region",
+    markers=True,
+    color_discrete_sequence=["red"]
+)
+fig.show()
+agee=df.groupby(["age"])["charges"].max().sort_values().reset_index()
+agee
+fig=px.line(agee,x="age",y="charges",text="age",title="Charges According to Age:").show()
+smokerr=df.groupby(["smoker"])["charges"].max().sort_values(ascending=False).reset_index()
+smokerr
+fig = px.box(
+    df,
+    x="region",
+    y="charges",
+    color="sex",
+    title="Charges by Region and Sex",
+    labels={
+        "region": "Region",
+        "charges": "Medical Insurance Charges ($)",
+        "sex": "Sex"
+    }
+)
+fig.show()
+fig=px.box(df,x="region",y="charges",color="smoker",title="Charges accoriding to Region and Smoker").show()
+fig = px.box(
+    df,
+    x="smoker",
+    y="charges",
+    points="all",
+    title="Charges by Smoking Status"
+)
+fig.show()
+fig = px.bar(df, x="smoker", y="charges", color="region",
+             title="Charges according to Smoker and Region")
+fig.update_traces(hovertemplate=None, marker=dict(line=dict(width=0)))
+fig.update_layout(plot_bgcolor='#333', paper_bgcolor='#333',
+ font=dict(color='#8a8d93')).show()
+ corrs=df.corr(numeric_only=True)
+fig_heatmap=ff.create_annotated_heatmap(z=corrs.values,x=list(corrs.columns),y=list(corrs.index),annotation_text=corrs.round(2).values,showscale=True).show()
+df["sex"]=df["sex"].map({'female':0,"male":1})
+df["smoker"]=df["smoker"].map({"yes":1,"no":0})
+df["region"]=df["region"].map({"southwest":1,"southeast":2,"northwest":3,"northeast":4})
+df
+X=df.drop(["charges"],axis=1)
+y=df["charges"]
+from sklearn.model_selection import train_test_split
+X_train,X_test,y_train,y_test=train_test_split(X,y,test_size=0.2,random_state=42)
+from sklearn.linear_model import LinearRegression
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.ensemble import GradientBoostingRegressor
+from sklearn.tree import DecisionTreeRegressor
+LinearRegressionModel = LinearRegression(fit_intercept=True,copy_X=True,n_jobs=-1)
+LinearRegressionModel.fit(X_train, y_train)
+print('Linear Regression Train Score is : ' , LinearRegressionModel.score(X_train, y_train))
+print('Linear Regression Test Score is : ' , LinearRegressionModel.score(X_test, y_test))
+RandomForestRegressorModel = RandomForestRegressor()
+RandomForestRegressorModel.fit(X_train, y_train)
+print('Random Forest Regressor Train Score is : ' , RandomForestRegressorModel.score(X_train, y_train))
+print('Random Forest Regressor Test Score is : ' , RandomForestRegressorModel.score(X_test, y_test))
+DecisionTreeRegressorModel = DecisionTreeRegressor( max_depth=3,random_state=33)
+DecisionTreeRegressorModel.fit(X_train, y_train)
+print('DecisionTreeRegressor Train Score is : ' , DecisionTreeRegressorModel.score(X_train, y_train))
+print('DecisionTreeRegressor Test Score is : ' , DecisionTreeRegressorModel.score(X_test, y_test))
+GBRModel = GradientBoostingRegressor(n_estimators=100,max_depth=2,learning_rate = 1.5 ,random_state=33)
+GBRModel.fit(X_train, y_train)
+print('GBRModel Train Score is : ' , GBRModel.score(X_train, y_train))
+print('GBRModel Test Score is : ' , GBRModel.score(X_test, y_test))
+y_pred=RandomForestRegressorModel.predict([[22,0,33,0,0,1]])
+y_pred
